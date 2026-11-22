@@ -1,6 +1,3 @@
-from pprint import pprint
-
-
 class Matrix(object):
     def __init__(self, rows: int, columns: int) -> None:
         self.rows = rows
@@ -16,34 +13,30 @@ class Matrix(object):
         self._matrix = matrix
 
     @property
-    def identity(self):
-        for row in self.__identity():
-            print(*row, sep="  ", end="\n")
-
-    def __identity(self) -> list[list]:
+    def identity(self) -> list[list]:
         """Generates an identity matrix based on the number of rows and columns"""
 
-        identity_matrix = []
+        self.check_square_matrix()
 
-        for r in range(self.rows):
-            row = [ 1 if c == r else 0 for c in range(self.columns) ]
-            identity_matrix.append(row)
+        return [ [ 1 if c == r else 0 for c in range(self.columns)] for r in range(self.rows) ]
 
-        return identity_matrix
-
-    def __mul__(self, matrix_b):
-        if not(matrix_b.columns == self.rows):
-            raise ValueError("Number of rows from matrix_a is different from the number of columns from matrix_b")
+    @property
+    def transpose(self):
+        """Change rows for columns"""
         
-        mult_matrix = Matrix(self.columns, matrix_b.rows)   
-        new_matrix = mult_matrix.matrix.copy() # a copy of the identity matrix
+        return [ [ self._matrix[i][z] for i in range(len(self._matrix)) ]  for z in range(len(self._matrix[0])) ]
+    
+    def __mul__(self, matrix_b):
+
+        self.check_for_multiplication(matrix_b)
+        
+        mult_matrix = Matrix(self.rows, matrix_b.columns) # new instance
+        new_matrix = mult_matrix.matrix.copy() 
 
         rows_length, b_rows_length, b_columns_length = self.rows, matrix_b.rows, matrix_b.columns
 
         matrix_b = matrix_b.matrix.copy()
 
-        print(self._matrix)
-        print(matrix_b)
         for x in range(rows_length):
             for y in range(b_columns_length):
                 for z in range(b_rows_length):
@@ -52,35 +45,55 @@ class Matrix(object):
         mult_matrix.matrix = new_matrix
         return mult_matrix
 
-    @property
-    def transpose(self):
-        """
-        """
-        
-        return [ [ self._matrix[i][z] for i in range(len(self._matrix)) ]  for z in range(len(self._matrix[0])) ]
+    def check_square_matrix(self) -> None:
+        """Check if the value of the rows are equal to value of columns"""
 
+        if self.rows != self.columns:
+            raise(ValueError, "this is not a square matrix")
 
+    def check_for_multiplication(self, matrix_b) -> None:
+        """Check if the number of columns for matrix A are equal to the rows of matrix B"""
+
+        if self.columns != matrix_b.rows:
+            raise(ValueError, "Number of columns for matrix A does not match rows from matrix B")
+
+    def check_for_addition(self, matrix_b) -> None:
+        """Check if the number of rows and columns from matrix a is the same of matrix b"""
+
+        # exclusive disjunction
+        if (self.rows != matrix_b.rows) is not (self.columns != matrix_b.columns):
+            raise(ValueError, "the number of rows and columns from matrix A does not match rows and columns from matrix B")
 
 
 if __name__ == "__main__":
     m = Matrix(2,2)
     n = Matrix(2,2)
+    o = Matrix(2,3)
+    p = Matrix(3,2)
 
     m.matrix = [
         [1, 2],
         [3, 4]
     ]
 
-    # print(m.transpose)
-
     n.matrix = [
-        [2, -1],
-        [4, -3]
+        [0, 1],
+        [1, 0]
     ]
 
-    # print(m.identity)
-    # m.identity
+    o.matrix = [
+        [2, -1, 0],
+        [4, -3, 1],
+    ]
+
+    p.matrix = [
+        [1, 2],
+        [3, 6],
+        [4, 8]
+    ]
 
     mult = m * n
 
     print(mult.matrix)
+
+    # Testar comutatividade da soma e multiplicação
