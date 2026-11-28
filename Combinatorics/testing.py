@@ -7,10 +7,10 @@ from time import sleep
 hashes = []
 
 for i in range(37**14):
-    key = generate_simple_hash(4)
+    key = generate_simple_hash(10)
     print(key)
 
-    sleep(0.1)
+    # sleep(0.1)
 
     if key in hashes:
         print("YUPIIIIII")
